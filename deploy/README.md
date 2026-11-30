@@ -2,8 +2,8 @@
 
 Assumes Ubuntu/Debian with `git`, `python3-venv`, `nginx`, `curl` and `certbot` (`python3-certbot-nginx`) installed.
 
-Layout: the GitHub repo is cloned to `/var/www/swmatters`. nginx serves only `index.html` from it
-(see `nginx.conf`), so `.env`, the Python code, `data/` and `.git` are never reachable from the web.
+Layout: the GitHub repo is cloned to `/var/www/swmatters`. nginx serves only `index.html`, `robots.txt`, `sitemap.xml`, `favicon.ico`
+and the images in `assets/` from it (see `nginx.conf`), so `.env`, the Python code, `data/` and `.git` are never reachable from the web.
 The checkout is owned by your own (sudo) user, so `git pull` works without root; the backend runs as
 `www-data`, which only needs to read the code and `.env` and write `data/`.
 
@@ -54,6 +54,9 @@ nginx (`www-data`) must be able to traverse `/var/www/swmatters` and read `index
 curl -i -X POST https://swmatters.com/api/contact \
   -F name="Test" -F email="you@example.com" -F message="Test from curl"
 curl -I https://swmatters.com/.env        # must be 404
+curl -I https://swmatters.com/robots.txt  # 200
+curl -I https://swmatters.com/sitemap.xml # 200
+curl -I https://swmatters.com/assets/og-image.png   # 200, image/png
 ```
 Expect `{"ok": true}`, an email at `MAIL_TO`, and a ClickUp task. Then submit the real form in a browser and confirm the "Message sent" panel.
 
@@ -69,6 +72,9 @@ It does not touch nginx (certbot edits that file); it only warns if `deploy/ngin
 After editing `.env` only: `sudo systemctl restart swmatters`.
 
 ## Notes
+- SEO: when you change the page content, bump `<lastmod>` in `sitemap.xml`. After any change to
+  `deploy/nginx.conf`, merge it into the live file by hand (certbot edited that one), then
+  `sudo nginx -t && sudo systemctl reload nginx`.
 - `SMTP_TLS`: `starttls` (port 587), `ssl` (port 465), or `none` (plain, local testing only).
 - Deliverability: `MAIL_FROM` must be on a domain whose SPF/DKIM authorize your SMTP provider, or mail may land in spam.
 - ClickUp failures are logged but don't fail the visitor; email failures return 502 so the page shows its fallback message.
