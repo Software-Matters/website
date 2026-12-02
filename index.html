@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Google Tag Manager (Analytics is configured inside the GTM container) -->
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MB42CXPP"></script>
+<!-- Google Analytics (GA4) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-7ERHW0RVG2"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
+  gtag('config', 'G-7ERHW0RVG2');
 </script>
 <title>Software Matters | Software administration & support</title>
 <meta name="description" content="Outsourced software administration and support for businesses and MSPs. We manage user access, settings, automations, support requests and vendor issues.">
@@ -771,15 +772,15 @@ body.ready .burger{opacity:1}
   if('ResizeObserver' in window){var ro=new ResizeObserver(function(){drawEdges()});document.querySelectorAll('.svc2').forEach(function(c){ro.observe(c)});}
 
 
-  // Analytics events for GTM: lead form success + phone/email/WhatsApp clicks
-  function track(o){ try{ (window.dataLayer=window.dataLayer||[]).push(o); }catch(e){} }
+  // Google Analytics events: lead form success + phone/email/WhatsApp clicks
+  function track(name,params){ try{ if(typeof gtag==='function') gtag('event',name,params); }catch(e){} }
   document.addEventListener('click',function(e){
     var a=e.target.closest&&e.target.closest('a[href]'); if(!a) return;
     var h=a.getAttribute('href'), m=null;
     if(h.indexOf('tel:')===0) m='phone';
     else if(h.indexOf('mailto:')===0) m='email';
     else if(h.indexOf('wa.me')>-1) m='whatsapp';
-    if(m) track({event:'contact_click',contact_method:m});
+    if(m) track('contact_click',{contact_method:m});
   });
 
   // Contact form: posts to data-endpoint when set; shows confirmation on success
@@ -794,7 +795,7 @@ body.ready .burger{opacity:1}
       if(!url){ done(); return; } // preview: not connected yet
       var btn=f.querySelector('button[type=submit]'); btn.disabled=true; st.textContent='Sending…';
       fetch(url,{method:'POST',body:new FormData(f),headers:{'Accept':'application/json'}})
-        .then(function(r){ if(!r.ok) throw 0; done(); track({event:'generate_lead',lead_source:'contact_form'}); })
+        .then(function(r){ if(!r.ok) throw 0; done(); track('generate_lead',{lead_source:'contact_form'}); })
         .catch(function(){ st.textContent='Something went wrong. Please email contact@swmatters.com directly.'; })
         .finally(function(){ btn.disabled=false; });
     });
